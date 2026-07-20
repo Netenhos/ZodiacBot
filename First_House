@@ -1,0 +1,65 @@
+const {
+    EmbedBuilder,
+    SlashCommandBuilder
+} = require("discord.js");
+
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName("perfil")
+        .setDescription("Mostra as informações de um usuário.")
+        .addUserOption(option =>
+            option
+                .setName("usuário")
+                .setDescription("Selecione um usuário.")
+                .setRequired(false)
+        ),
+
+    async execute(interaction) {
+
+        const user =
+            interaction.options.getUser("usuário") ||
+            interaction.user;
+
+        const member =
+            interaction.guild.members.cache.get(user.id);
+
+        const embed = new EmbedBuilder()
+            .setColor("#5865F2")
+            .setAuthor({
+                name: user.tag,
+                iconURL: user.displayAvatarURL()
+            })
+            .setThumbnail(user.displayAvatarURL({
+                dynamic: true,
+                size: 1024
+            }))
+            .addFields(
+                {
+                    name: "👤 Nome",
+                    value: `${user.username}`,
+                    inline: true
+                },
+                {
+                    name: "🆔 ID",
+                    value: user.id,
+                    inline: true
+                },
+                {
+                    name: "📅 Conta criada",
+                    value: `<t:${Math.floor(user.createdTimestamp / 1000)}:F>`
+                },
+                {
+                    name: "📥 Entrou no servidor",
+                    value: `<t:${Math.floor(member.joinedTimestamp / 1000)}:F>`
+                }
+            )
+            .setFooter({
+                text: "Sistema de Perfil • Exemplo"
+            })
+            .setTimestamp();
+
+        await interaction.reply({
+            embeds: [embed]
+        });
+    }
+};
